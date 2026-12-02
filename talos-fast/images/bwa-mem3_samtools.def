@@ -1,0 +1,10 @@
+Bootstrap: docker
+From: mambaorg/micromamba:1.5.10
+
+%post
+    micromamba install -y -p /opt/conda -c conda-forge -c bioconda \
+        bwa-mem3=0.18.0 samtools=1.25 htslib=1.25 procps-ng
+    micromamba clean -a -y
+
+%environment
+    export PATH=/opt/conda/bin:$PATH

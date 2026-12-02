@@ -6,7 +6,8 @@ include { BWAFASTALIGN_MEM                         } from '../../../modules/nf-c
 include { BWAMEM2_MEM                              } from '../../../modules/nf-core/bwamem2/mem/main'
 include { BWAMEME_MEM                              } from '../../../modules/nf-core/bwameme/mem/main'
 include { BWA_MEM as BWA                           } from '../../../modules/nf-core/bwa/mem/main'
-include { PICARD_MARKDUPLICATES as MARKDUPLICATES  } from '../../../modules/nf-core/picard/markduplicates/main'
+// raredisease-fast: sambamba markdup instead of Picard MarkDuplicates.
+include { SAMBAMBA_MARKDUP as MARKDUPLICATES       } from '../../../modules/local/sambamba_markdup/main'
 include { SAMTOOLS_INDEX as SAMTOOLS_INDEX_ALIGN   } from '../../../modules/nf-core/samtools/index/main'
 include { SAMTOOLS_INDEX as SAMTOOLS_INDEX_EXTRACT } from '../../../modules/nf-core/samtools/index/main'
 include { SAMTOOLS_INDEX as SAMTOOLS_INDEX_MARKDUP } from '../../../modules/nf-core/samtools/index/main'

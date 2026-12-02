@@ -1,3 +1,8 @@
+> **raredisease-fast** — this branch is nf-core/raredisease 3.1.2 with bwa-mem3 alignment and
+> sambamba duplicate marking for faster calls-only runs. Not an nf-core release. See
+> [`talos-fast/README.md`](talos-fast/README.md) for the changes, usage and benchmark; the
+> upstream README follows.
+
 <h1>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/nf-core-raredisease_logo_dark.png">
