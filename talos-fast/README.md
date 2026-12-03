@@ -81,8 +81,28 @@ Pass it after `fast.config`, and set the cluster options for both attempts:
 | duplicate marking, per sample | 28–44 min | 4–7 min | about 7x |
 | end to end | about 2 h | 66 min | about 1.8x |
 
-### WGS trio
-Pending: wall clock against the stock 15.7 h, MT path, and genotype concordance.
+### WGS trio: same input, stock against fast
+30x, spring-compressed FASTQ, `analysis_type: wgs` (MT calling included).
+
+**Calls:** same keying as the exome.
+
+| | stock | fast |
+|---|---|---|
+| sites | 6,899,505 | 6,899,442 |
+| shared | 6,897,126 (99.93% of union) | |
+| genotypes identical at shared sites (3 samples) | **99.966%** | |
+| MT VCF records | 91 | 91 |
+
+**Time:**
+| task | stock | fast |
+|---|---|---|
+| duplicate marking, per sample | 4.8–7.9 h | 24–50 min |
+| alignment shards | 51 min – 4.3 h | 17 min – 1.4 h |
+| merge, per sample | 1.7–2.9 h | 1.3–1.7 h |
+| DeepVariant (CPU), per sample | 1.5–2.8 h | 1.5–4.2 h (node variance) |
+| end to end | 15.7 h | **8.3 h** (about 1.9x) |
+
+DeepVariant is now the longest step; the GPU option above targets it.
 
 ## Caveats
 - **bwa-mem3 version:** it is 0.x and releases every 1–2 weeks, and it has shipped breaking changes in minor versions (0.17: `XA:Z` became `XB:Z` under `-u`). Pin the image, and re-run a concordance check before bumping.
