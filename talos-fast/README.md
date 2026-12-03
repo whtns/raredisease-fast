@@ -30,6 +30,27 @@ nextflow run <this repo>/main.nf -profile <yours> \
 - **sambamba image:** sambamba uses `quay.io/biocontainers/sambamba:1.0.1--he614052_4` by default.
 - **CPU:** bwa-mem3 needs AVX2 (Haswell or Zen and later) and picks AVX-512 at run time where it is available.
 
+## Optional: GPU DeepVariant with CPU fallback (`talos-fast/gpu_deepvariant.config`)
+Pass it after `fast.config`, and set the cluster options for both attempts:
+```bash
+-c talos-fast/gpu_deepvariant.config \
+  --deepvariant_gpu_cluster_options '-A <gpu account> -p gpu --gres=gpu:1' \
+  --deepvariant_cpu_cluster_options '-A <account> -p <cpu partition>'
+```
+- **First try:** DeepVariant 1.9.0 (same version and model as stock) runs from the `-gpu` image with `--nv` on a GPU node. `call_variants` runs on the GPU; `make_examples` stays on the CPUs.
+- **Fallback:** the task goes to the CPU options if the GPU attempt **fails**, or if it **waits in the queue** longer than `--deepvariant_gpu_max_queue` (default `2h`; Nextflow `maxSubmitAwait`).
+- **Tested on Slurm** (2026-12-02, Nextflow 25.10.7) with a stub task under the same process name:
+
+  | case | outcome |
+  |---|---|
+  | normal | ran on a GPU node (A30, V100), GPU visible |
+  | forced failure | the retry ran on the CPU partition |
+  | GPU job held past the limit | cancelled and resubmitted to the CPU partition |
+
+- **Nextflow behaviours this relies on:**
+  - A task's `container` is fixed when the task is created, so it is not re-evaluated on retry. Every attempt therefore uses the GPU image. It runs on CPU when no GPU is visible, so the fallback may be slower than the CPU image.
+  - A `maxSubmitAwait` timeout resubmits the task without incrementing `task.attempt`; only `task.submitAttempt` increases. The GPU condition is therefore `task.attempt == 1 && task.submitAttempt == 1`. Testing `task.attempt` alone would requeue on the GPU indefinitely.
+
 ## Benchmark (2026-12)
 
 ### Why: where stock 3.1.2 spent its time on two 30x WGS runs
