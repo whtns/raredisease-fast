@@ -31,6 +31,18 @@ nextflow run <this repo>/main.nf -profile <yours> \
 - **CPU:** bwa-mem3 needs AVX2 (Haswell or Zen and later) and picks AVX-512 at run time where it is available.
 
 ## Optional: GPU DeepVariant with CPU fallback (`talos-fast/gpu_deepvariant.config`)
+**Measured gain is modest; CPU is the recommended default.** On a 3-sample exome (32 CPUs + 1 GPU per task):
+
+| per sample | CPU | GPU | change |
+|---|---|---|---|
+| DeepVariant total | 14.8–18.0 min (mean 16.7) | 10.2–11.2 min (mean 10.6) | −36% (1.6x) |
+| `call_variants` (the only GPU stage) | 4.5–7.1 min (mean 5.6) | 1.4–1.5 min | −74% (3.9x) |
+| `make_examples` (CPU in both) | 8.6–9.9 min | 7.3–8.3 min | node hardware |
+
+- Calls: genotypes 99.99% identical to the CPU run.
+- `make_examples` stays on CPU and is ~70% of DeepVariant time with a GPU, which caps the gain.
+- For a 30x WGS trio this projects to roughly 0.5–1.2 h off an ~8.3 h run (not measured), often less than the wait for a GPU node. Use it when GPU nodes are idle.
+
 Pass it after `fast.config`, and set the cluster options for both attempts:
 ```bash
 -c talos-fast/gpu_deepvariant.config \
@@ -102,7 +114,7 @@ Pass it after `fast.config`, and set the cluster options for both attempts:
 | DeepVariant (CPU), per sample | 1.5–2.8 h | 1.5–4.2 h (node variance) |
 | end to end | 15.7 h | **8.3 h** (about 1.9x) |
 
-DeepVariant is now the longest step; the GPU option above targets it.
+DeepVariant is now the longest step. The GPU option above shortens it by about a third (exome measurement), not enough to change the end-to-end picture much.
 
 ## Caveats
 - **bwa-mem3 version:** it is 0.x and releases every 1–2 weeks, and it has shipped breaking changes in minor versions (0.17: `XA:Z` became `XB:Z` under `-u`). Pin the image, and re-run a concordance check before bumping.
